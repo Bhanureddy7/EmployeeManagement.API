@@ -7,7 +7,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EmployeeManagement.API", "E
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EmployeeManagement.BusinessLogic", "EmployeeManagement.BusinessLogic\EmployeeManagement.BusinessLogic.csproj", "{2F5B57D7-1DBF-4FE9-A921-2DB00D1573B2}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EmployeeManagement.DataAcess", "EmployeeManagement.DataAcess\EmployeeManagement.DataAcess.csproj", "{647895D2-37E6-4C96-8047-A89ACDAAA75A}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EmployeeManagement.DataAccess", "EmployeeManagement.DataAccess\EmployeeManagement.DataAccess.csproj", "{647895D2-37E6-4C96-8047-A89ACDAAA75A}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EmployeeManagement.Models", "EmployeeManagement.Models\EmployeeManagement.Models.csproj", "{2BA12F20-6D41-4404-9D44-BE1DBE89EC01}"
 EndProject
