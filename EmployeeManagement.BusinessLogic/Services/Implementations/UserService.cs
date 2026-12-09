@@ -5,8 +5,6 @@ using EmployeeManagement.BusinessLogic.Services.Contracts;
 using EmployeeManagement.Models.DTOs.Common;
 using EmployeeManagement.Models.DTOs.Users;
 using EmployeeManagement.Models.Entities;
-using Microsoft.Data.SqlClient;
-using Microsoft.EntityFrameworkCore;
 
 namespace EmployeeManagement.BusinessLogic.Services.Implementations;
 
@@ -102,10 +100,7 @@ public class UserService : IUserService
 
         ValidateIdentityFields(username, email);
 
-        if (string.IsNullOrWhiteSpace(request.Password) || request.Password.Length < 8)
-        {
-            throw new BadRequestException("Password must be at least 8 characters long.");
-        }
+        _passwordService.ValidatePasswordComplexity(request.Password);
 
         await EnsureUniqueIdentityAsync(username, email, excludeUserId: null, cancellationToken);
         await ValidateEmployeeLinkAsync(request.EmployeeId, excludeUserId: null, cancellationToken);
@@ -386,34 +381,7 @@ public class UserService : IUserService
 
     private async Task SaveUserChangesAsync(CancellationToken cancellationToken)
     {
-        try
-        {
-            await _userRepository.SaveChangesAsync(cancellationToken);
-        }
-        catch (DbUpdateException ex) when (SqlExceptionHelper.TryGetSqlUniqueViolation(ex, out var sqlEx))
-        {
-            throw CreateUserConflictException(sqlEx!);
-        }
-    }
-
-    private static ConflictException CreateUserConflictException(SqlException sqlException)
-    {
-        if (sqlException.Message.Contains("UX_Users_Username", StringComparison.OrdinalIgnoreCase))
-        {
-            return new ConflictException("A user with this username already exists.");
-        }
-
-        if (sqlException.Message.Contains("UX_Users_Email", StringComparison.OrdinalIgnoreCase))
-        {
-            return new ConflictException("A user with this email already exists.");
-        }
-
-        if (sqlException.Message.Contains("UX_Users_EmployeeId", StringComparison.OrdinalIgnoreCase))
-        {
-            return new ConflictException("This employee is already linked to another user account.");
-        }
-
-        return new ConflictException("A user with the same unique value already exists.");
+        await _userRepository.SaveChangesAsync(cancellationToken);
     }
 
     private static UserQueryParametersDto NormalizeQueryParameters(UserQueryParametersDto? queryParameters)

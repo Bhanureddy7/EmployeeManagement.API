@@ -2,11 +2,12 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { passwordComplexityValidator } from '../../../core/utils/password-validation.util';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
 import { Employee } from '../../../core/models/employee.models';
 import { RoleOption } from '../../../core/models/user.models';
-import { EmployeeService } from '../../../core/services/employee.service';
+import { EmployeeLookup, EmployeeService } from '../../../core/services/employee.service';
 import { UserService } from '../../../core/services/user.service';
 import { extractApiErrorMessage } from '../../../core/utils/api-error.util';
 
@@ -28,7 +29,7 @@ export class UserFormComponent implements OnInit {
   protected readonly isEditMode = computed(() => this.userId() !== null);
 
   protected readonly roles = signal<RoleOption[]>([]);
-  protected readonly employees = signal<Employee[]>([]);
+  protected readonly employees = signal<EmployeeLookup[]>([]);
   protected readonly selectedRoleIds = signal<number[]>([]);
   protected readonly roleTouched = signal(false);
 
@@ -40,7 +41,15 @@ export class UserFormComponent implements OnInit {
   protected readonly userForm = this.fb.group({
     username: ['', [Validators.required, Validators.maxLength(100)]],
     email: ['', [Validators.required, Validators.email, Validators.maxLength(256)]],
-    password: ['', [Validators.required, Validators.minLength(8), Validators.maxLength(128)]],
+    password: [
+      '',
+      [
+        Validators.required,
+        Validators.minLength(8),
+        Validators.maxLength(128),
+        passwordComplexityValidator
+      ]
+    ],
     employeeId: ['', [Validators.required]],
     isActive: [true]
   });
@@ -148,7 +157,7 @@ export class UserFormComponent implements OnInit {
 
     forkJoin({
       roles: this.userService.getRoles(),
-      employees: this.employeeService.getEmployees({ pageNumber: 1, pageSize: 100 }),
+      employees: this.employeeService.getEmployeeLookup(),
       user: userId ? this.userService.getUserById(userId) : of(null)
     })
       .pipe(takeUntilDestroyed(this.destroyRef))

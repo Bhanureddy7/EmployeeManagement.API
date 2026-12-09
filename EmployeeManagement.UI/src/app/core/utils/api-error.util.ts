@@ -1,4 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
+import { environment } from '../../../environments/environment';
 import { ApiProblemDetails } from '../models/auth.models';
 
 export function extractApiErrorMessage(
@@ -6,7 +7,7 @@ export function extractApiErrorMessage(
   fallbackMessage: string
 ): string {
   if (error.status === 0) {
-    return 'Unable to reach the API server. Make sure the backend is running at https://localhost:7011.';
+    return `Unable to reach the API server (${environment.apiBaseUrl}). Please check your connection and try again.`;
   }
 
   if (error.status === 401) {

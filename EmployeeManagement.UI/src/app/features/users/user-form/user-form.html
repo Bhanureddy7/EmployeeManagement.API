@@ -92,8 +92,10 @@
                     Password is required.
                   } @else if (userForm.controls.password.hasError('minlength')) {
                     Password must be at least 8 characters.
-                  } @else {
+                  } @else if (userForm.controls.password.hasError('maxlength')) {
                     Password cannot exceed 128 characters.
+                  } @else {
+                    Password must include uppercase, lowercase, number, and special character.
                   }
                 </span>
               }

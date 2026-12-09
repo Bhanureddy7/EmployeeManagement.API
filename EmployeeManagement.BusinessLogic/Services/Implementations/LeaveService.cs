@@ -6,8 +6,6 @@ using EmployeeManagement.Models.DTOs.Common;
 using EmployeeManagement.Models.DTOs.Leaves;
 using EmployeeManagement.Models.Entities;
 using EmployeeManagement.Models.Enums;
-using Microsoft.Data.SqlClient;
-using Microsoft.EntityFrameworkCore;
 
 namespace EmployeeManagement.BusinessLogic.Services.Implementations;
 
@@ -129,10 +127,8 @@ public class LeaveService : ILeaveService
 
             return MapToResponseDto(created);
         }
-        catch (Exception ex) when (IsSqlDeadlock(ex))
+        finally
         {
-            throw new ConflictException(
-                "A concurrent leave request was submitted for overlapping dates. Please review your leave requests and try again.");
         }
     }
 
@@ -422,10 +418,8 @@ public class LeaveService : ILeaveService
                 await SaveWithConcurrencyHandlingAsync(leave, cancellationToken);
                 transaction.Complete();
             }
-            catch (Exception ex) when (IsSqlDeadlock(ex))
+            finally
             {
-                throw new ConflictException(
-                    "This leave request could not be approved due to a concurrent leave update. Please refresh and try again.");
             }
         }
         else
@@ -445,15 +439,7 @@ public class LeaveService : ILeaveService
         LeaveRequest leave,
         CancellationToken cancellationToken)
     {
-        try
-        {
-            await _leaveRequestRepository.UpdateAndSaveAsync(leave, cancellationToken);
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            throw new ConflictException(
-                "This leave request was already modified by another user. Please refresh and try again.");
-        }
+        await _leaveRequestRepository.UpdateAndSaveAsync(leave, cancellationToken);
     }
 
     private async Task<User> GetActiveUserWithRolesAsync(int userId, CancellationToken cancellationToken)
@@ -497,22 +483,6 @@ public class LeaveService : ILeaveService
             TransactionScopeOption.Required,
             new TransactionOptions { IsolationLevel = IsolationLevel.Serializable },
             TransactionScopeAsyncFlowOption.Enabled);
-    }
-
-    private static bool IsSqlDeadlock(Exception exception)
-    {
-        var current = exception;
-        while (current is not null)
-        {
-            if (current is SqlException sqlException && sqlException.Number == SqlDeadlockErrorNumber)
-            {
-                return true;
-            }
-
-            current = current.InnerException;
-        }
-
-        return false;
     }
 
     private static LeaveQueryParametersDto NormalizeQueryParameters(LeaveQueryParametersDto? queryParameters)

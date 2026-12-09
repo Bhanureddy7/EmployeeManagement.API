@@ -6,7 +6,7 @@ namespace EmployeeManagement.Models.DTOs.Attendance;
 public class AttendanceQueryParametersDto : IValidatableObject
 {
     public const string DefaultSortBy = "attendanceDate";
-    public const string DefaultSortDirection = "desc";
+    public const string DefaultSortOrder = "desc";
 
     public static readonly IReadOnlyList<string> AllowedSortFields =
     [
@@ -19,7 +19,7 @@ public class AttendanceQueryParametersDto : IValidatableObject
         "employeeCode"
     ];
 
-    public static readonly IReadOnlyList<string> AllowedSortDirections =
+    public static readonly IReadOnlyList<string> AllowedSortOrders =
     [
         "asc",
         "desc"
@@ -53,16 +53,16 @@ public class AttendanceQueryParametersDto : IValidatableObject
     /// <summary>
     /// Sort direction: asc or desc (default).
     /// </summary>
-    [StringLength(10, ErrorMessage = "SortDirection cannot exceed 10 characters.")]
-    public string? SortDirection { get; set; }
+    [StringLength(10, ErrorMessage = "SortOrder cannot exceed 10 characters.")]
+    public string? SortOrder { get; set; }
 
     public static bool IsValidSortBy(string? sortBy) =>
         string.IsNullOrWhiteSpace(sortBy) ||
         AllowedSortFields.Contains(sortBy.Trim(), StringComparer.OrdinalIgnoreCase);
 
-    public static bool IsValidSortDirection(string? sortDirection) =>
-        string.IsNullOrWhiteSpace(sortDirection) ||
-        AllowedSortDirections.Contains(sortDirection.Trim(), StringComparer.OrdinalIgnoreCase);
+    public static bool IsValidSortOrder(string? sortOrder) =>
+        string.IsNullOrWhiteSpace(sortOrder) ||
+        AllowedSortOrders.Contains(sortOrder.Trim(), StringComparer.OrdinalIgnoreCase);
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
@@ -80,11 +80,11 @@ public class AttendanceQueryParametersDto : IValidatableObject
                 new[] { nameof(SortBy) });
         }
 
-        if (!IsValidSortDirection(SortDirection))
+        if (!IsValidSortOrder(SortOrder))
         {
             yield return new ValidationResult(
-                $"SortDirection must be one of the following values: {string.Join(", ", AllowedSortDirections)}.",
-                new[] { nameof(SortDirection) });
+                $"SortOrder must be one of the following values: {string.Join(", ", AllowedSortOrders)}.",
+                new[] { nameof(SortOrder) });
         }
     }
 }

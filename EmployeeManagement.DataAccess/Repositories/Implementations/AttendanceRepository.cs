@@ -5,7 +5,7 @@ using EmployeeManagement.Models.Entities;
 using EmployeeManagement.Models.Enums;
 using Microsoft.EntityFrameworkCore;
 
-namespace EmployeeManagement.BusinessLogic.Repositories.Implementations;
+namespace EmployeeManagement.DataAccess.Repositories.Implementations;
 
 public class AttendanceRepository : GenericRepository<Attendance>, IAttendanceRepository
 {

@@ -1,5 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
+import { DEFAULT_PAGE_SIZE_OPTIONS } from '../../../core/utils/list-query.util';
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EMPTY, Subject, catchError, filter, map, of, switchMap, timer } from 'rxjs';
@@ -15,7 +16,7 @@ import {
   LeaveType
 } from '../../../core/models/leave.models';
 import { DepartmentDto } from '../../../core/models/lookup.models';
-import { DepartmentService } from '../../../core/services/department.service';
+import { DepartmentLookup, DepartmentService } from '../../../core/services/department.service';
 import { LeaveService } from '../../../core/services/leave.service';
 import { extractApiErrorMessage } from '../../../core/utils/api-error.util';
 import {
@@ -45,9 +46,9 @@ export class AllLeaves implements OnInit {
   protected readonly statusOptions = LEAVE_STATUS_OPTIONS;
   protected readonly leaveTypeOptions = LEAVE_TYPE_OPTIONS;
   protected readonly sortFieldOptions = LEAVE_SORT_FIELD_OPTIONS;
-  protected readonly pageSizeOptions = [5, 10, 20, 50];
+  protected readonly pageSizeOptions = DEFAULT_PAGE_SIZE_OPTIONS;
 
-  protected readonly departments = signal<DepartmentDto[]>([]);
+  protected readonly departments = signal<DepartmentLookup[]>([]);
   protected readonly summary = signal<LeaveSummary | null>(null);
   protected readonly isLoadingSummary = signal(true);
   protected readonly summaryErrorMessage = signal<string | null>(null);
@@ -330,12 +331,12 @@ export class AllLeaves implements OnInit {
 
   private loadDepartments(): void {
     this.departmentService
-      .getDepartments({ pageNumber: 1, pageSize: 100 })
+      .getDepartmentLookup()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (result) => this.departments.set(result.items),
+        next: (items) => this.departments.set(items),
         error: () => {
-          // Department dropdown failure should not block viewing leave records.
+          console.warn('Department filter options could not be loaded.');
         }
       });
   }

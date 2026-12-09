@@ -5,7 +5,7 @@ using EmployeeManagement.Models.DTOs.Employees;
 using EmployeeManagement.Models.Entities;
 using Microsoft.EntityFrameworkCore;
 
-namespace EmployeeManagement.BusinessLogic.Repositories.Implementations;
+namespace EmployeeManagement.DataAccess.Repositories.Implementations;
 
 public class EmployeeRepository : GenericRepository<Employee>, IEmployeeRepository
 {

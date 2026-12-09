@@ -1,9 +1,12 @@
+using EmployeeManagement.BusinessLogic.Exceptions;
 using EmployeeManagement.BusinessLogic.Repositories.Contracts;
 using EmployeeManagement.DataAccess;
+using EmployeeManagement.DataAccess.Helpers;
 using EmployeeManagement.Models.DTOs.Common;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 
-namespace EmployeeManagement.BusinessLogic.Repositories.Implementations;
+namespace EmployeeManagement.DataAccess.Repositories.Implementations;
 
 public class GenericRepository<T> : IGenericRepository<T> where T : class
 {
@@ -50,7 +53,22 @@ public class GenericRepository<T> : IGenericRepository<T> where T : class
 
     public virtual async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
-        return await _context.SaveChangesAsync(cancellationToken);
+        try
+        {
+            return await _context.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            throw new ConflictException("The record was modified by another user. Please refresh and try again.");
+        }
+        catch (DbUpdateException ex) when (SqlExceptionHelper.TryGetSqlUniqueViolation(ex, out _))
+        {
+            throw new ConflictException("A record with the same unique value already exists.");
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is SqlException sqlEx && sqlEx.Number == 1205)
+        {
+            throw new ConflictException("A concurrent update conflicted with your request. Please try again.");
+        }
     }
 
     protected static async Task<PagedResult<T>> ToPagedResultAsync(

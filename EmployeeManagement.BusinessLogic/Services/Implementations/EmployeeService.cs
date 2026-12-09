@@ -6,8 +6,6 @@ using EmployeeManagement.Models.DTOs.Common;
 using EmployeeManagement.Models.DTOs.Employees;
 using EmployeeManagement.Models.Entities;
 using EmployeeManagement.Models.Enums;
-using Microsoft.Data.SqlClient;
-using Microsoft.EntityFrameworkCore;
 
 namespace EmployeeManagement.BusinessLogic.Services.Implementations;
 
@@ -356,29 +354,7 @@ public class EmployeeService : IEmployeeService
 
     private async Task SaveEmployeeChangesAsync(CancellationToken cancellationToken)
     {
-        try
-        {
-            await _employeeRepository.SaveChangesAsync(cancellationToken);
-        }
-        catch (DbUpdateException ex) when (SqlExceptionHelper.TryGetSqlUniqueViolation(ex, out var sqlException))
-        {
-            throw CreateEmployeeConflictException(sqlException!);
-        }
-    }
-
-    private static ConflictException CreateEmployeeConflictException(SqlException sqlException)
-    {
-        if (sqlException.Message.Contains("UX_Employees_EmployeeCode", StringComparison.OrdinalIgnoreCase))
-        {
-            return new ConflictException("An employee with this employee code already exists.");
-        }
-
-        if (sqlException.Message.Contains("UX_Employees_WorkEmail", StringComparison.OrdinalIgnoreCase))
-        {
-            return new ConflictException("An employee with this work email already exists.");
-        }
-
-        return new ConflictException("An employee with the same employee code or work email already exists.");
+        await _employeeRepository.SaveChangesAsync(cancellationToken);
     }
 
     private static NormalizedEmployeeData NormalizeEmployeeFields(Employee employee)

@@ -1,5 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { DEFAULT_PAGE_SIZE_OPTIONS } from '../../../core/utils/list-query.util';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { EMPTY, Subject, catchError, exhaustMap, switchMap } from 'rxjs';
@@ -43,7 +44,7 @@ export class MyAttendanceComponent implements OnInit {
   private readonly checkOutTrigger$ = new Subject<CheckOutRequest>();
 
   protected readonly statusOptions = ATTENDANCE_STATUS_OPTIONS;
-  protected readonly pageSizeOptions = [5, 10, 20, 50];
+  protected readonly pageSizeOptions = DEFAULT_PAGE_SIZE_OPTIONS;
 
   // Today's attendance card state
   protected readonly todayDateHeading = signal(formatKolkataTodayHeading());
@@ -126,7 +127,7 @@ export class MyAttendanceComponent implements OnInit {
               pageNumber: 1,
               pageSize: 1,
               sortBy: 'attendanceDate',
-              sortDirection: 'desc'
+              sortOrder: 'desc'
             })
             .pipe(
               catchError((error: HttpErrorResponse) => {
@@ -159,7 +160,7 @@ export class MyAttendanceComponent implements OnInit {
               pageNumber: this.pageNumber(),
               pageSize: this.pageSize(),
               sortBy: 'attendanceDate',
-              sortDirection: 'desc'
+              sortOrder: 'desc'
             })
             .pipe(
               catchError((error: HttpErrorResponse) => {

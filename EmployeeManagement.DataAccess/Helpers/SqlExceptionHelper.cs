@@ -1,7 +1,7 @@
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 
-namespace EmployeeManagement.BusinessLogic.Helpers;
+namespace EmployeeManagement.DataAccess.Helpers;
 
 public static class SqlExceptionHelper
 {

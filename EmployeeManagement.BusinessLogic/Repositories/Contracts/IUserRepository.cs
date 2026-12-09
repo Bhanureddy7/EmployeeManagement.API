@@ -6,6 +6,8 @@ namespace EmployeeManagement.BusinessLogic.Repositories.Contracts;
 
 public interface IUserRepository : IGenericRepository<User>
 {
+    Task<(bool IsActive, bool MustChangePassword)?> GetSecurityStatusByIdAsync(int userId, CancellationToken cancellationToken = default);
+
     Task<User?> GetActiveByIdAsync(int userId, CancellationToken cancellationToken = default);
 
     Task<User?> GetActiveByIdWithRolesAsync(int userId, CancellationToken cancellationToken = default);

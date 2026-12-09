@@ -157,7 +157,7 @@ public static class MappingExtensions
             EmployeeCode = employee?.EmployeeCode ?? string.Empty,
             EmployeeName = employee is null ? string.Empty : $"{employee.FirstName} {employee.LastName}".Trim(),
             DepartmentName = employee?.Department?.Name ?? string.Empty,
-            DesignationName = employee?.Designation?.Title ?? string.Empty,
+            DesignationTitle = employee?.Designation?.Title ?? string.Empty,
             AttendanceDate = attendance.AttendanceDate,
             CheckInAt = attendance.CheckInAt,
             CheckOutAt = attendance.CheckOutAt,

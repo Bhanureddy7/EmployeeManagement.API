@@ -4,7 +4,7 @@ using EmployeeManagement.Models.DTOs.Dashboard;
 using EmployeeManagement.Models.Enums;
 using Microsoft.EntityFrameworkCore;
 
-namespace EmployeeManagement.BusinessLogic.Repositories.Implementations;
+namespace EmployeeManagement.DataAccess.Repositories.Implementations;
 
 public class DashboardRepository : IDashboardRepository
 {

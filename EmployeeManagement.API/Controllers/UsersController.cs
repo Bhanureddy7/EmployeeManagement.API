@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using EmployeeManagement.API.Extensions;
 using EmployeeManagement.BusinessLogic.Services.Contracts;
 using EmployeeManagement.Models.DTOs.Common;
@@ -42,7 +43,7 @@ public class UsersController : ControllerBase
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<UserResponseDto>> GetById(
-        int id,
+        [Range(1, int.MaxValue)] int id,
         CancellationToken cancellationToken = default)
     {
         var user = await _userService.GetUserByIdAsync(
@@ -94,7 +95,7 @@ public class UsersController : ControllerBase
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
     public async Task<ActionResult<UserResponseDto>> Update(
-        int id,
+        [Range(1, int.MaxValue)] int id,
         [FromBody] UpdateUserRequestDto request,
         CancellationToken cancellationToken = default)
     {
@@ -114,7 +115,7 @@ public class UsersController : ControllerBase
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<UserResponseDto>> SetStatus(
-        int id,
+        [Range(1, int.MaxValue)] int id,
         [FromBody] SetUserStatusRequestDto request,
         CancellationToken cancellationToken = default)
     {
@@ -134,7 +135,7 @@ public class UsersController : ControllerBase
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<AdminResetPasswordResponseDto>> ResetPassword(
-        int id,
+        [Range(1, int.MaxValue)] int id,
         CancellationToken cancellationToken = default)
     {
         var result = await _userService.ResetPasswordAsync(

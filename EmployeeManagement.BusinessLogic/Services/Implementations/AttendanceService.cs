@@ -2,13 +2,11 @@ using System.Transactions;
 using EmployeeManagement.BusinessLogic.Exceptions;
 using EmployeeManagement.BusinessLogic.Helpers;
 using EmployeeManagement.BusinessLogic.Repositories.Contracts;
-using EmployeeManagement.BusinessLogic.Repositories.Implementations;
+using EmployeeManagement.Models.DTOs.Attendance;
 using EmployeeManagement.BusinessLogic.Services.Contracts;
 using EmployeeManagement.Models.DTOs.Common;
 using EmployeeManagement.Models.Entities;
 using EmployeeManagement.Models.Enums;
-using Microsoft.Data.SqlClient;
-using Microsoft.EntityFrameworkCore;
 
 namespace EmployeeManagement.BusinessLogic.Services.Implementations;
 
@@ -95,14 +93,8 @@ public class AttendanceService : IAttendanceService
 
             return created;
         }
-        catch (DbUpdateException ex) when (SqlExceptionHelper.TryGetSqlUniqueViolation(ex, out _))
+        finally
         {
-            throw new ConflictException("You have already checked in for today.");
-        }
-        catch (Exception ex) when (IsSqlDeadlock(ex))
-        {
-            throw new ConflictException(
-                "A concurrent check-in request was detected. Please refresh and try again.");
         }
     }
 
@@ -362,20 +354,7 @@ public class AttendanceService : IAttendanceService
         Attendance attendance,
         CancellationToken cancellationToken)
     {
-        try
-        {
-            await _attendanceRepository.UpdateAndSaveAsync(attendance, cancellationToken);
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            throw new ConflictException(
-                "This attendance record was already modified. Please refresh and try again.");
-        }
-        catch (Exception ex) when (IsSqlDeadlock(ex))
-        {
-            throw new ConflictException(
-                "This attendance record could not be updated due to a concurrent update. Please refresh and try again.");
-        }
+        await _attendanceRepository.UpdateAndSaveAsync(attendance, cancellationToken);
     }
 
     private async Task<User> GetActiveUserWithRolesAsync(int userId, CancellationToken cancellationToken)
@@ -481,17 +460,17 @@ public class AttendanceService : IAttendanceService
         }
 
         var effectiveSortBy = string.IsNullOrWhiteSpace(sortBy)
-            ? AttendanceRepository.DefaultSortBy
+            ? AttendanceQueryParametersDto.DefaultSortBy
             : sortBy.Trim();
 
-        if (!AttendanceRepository.AllowedSortFields.Contains(effectiveSortBy, StringComparer.OrdinalIgnoreCase))
+        if (!AttendanceQueryParametersDto.AllowedSortFields.Contains(effectiveSortBy, StringComparer.OrdinalIgnoreCase))
         {
             throw new BadRequestException(
-                $"SortBy must be one of the following values: {string.Join(", ", AttendanceRepository.AllowedSortFields)}.");
+                $"SortBy must be one of the following values: {string.Join(", ", AttendanceQueryParametersDto.AllowedSortFields)}.");
         }
 
         var effectiveSortOrder = string.IsNullOrWhiteSpace(sortOrder)
-            ? AttendanceRepository.DefaultSortOrder
+            ? AttendanceQueryParametersDto.DefaultSortOrder
             : sortOrder.Trim().ToLowerInvariant();
 
         if (!AllowedSortOrders.Contains(effectiveSortOrder, StringComparer.OrdinalIgnoreCase))
@@ -536,22 +515,6 @@ public class AttendanceService : IAttendanceService
             TransactionScopeOption.Required,
             new TransactionOptions { IsolationLevel = IsolationLevel.Serializable },
             TransactionScopeAsyncFlowOption.Enabled);
-    }
-
-    private static bool IsSqlDeadlock(Exception exception)
-    {
-        var current = exception;
-        while (current is not null)
-        {
-            if (current is SqlException sqlException && sqlException.Number == SqlDeadlockErrorNumber)
-            {
-                return true;
-            }
-
-            current = current.InnerException;
-        }
-
-        return false;
     }
 
     private sealed record NormalizedQuery(

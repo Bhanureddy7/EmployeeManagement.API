@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using EmployeeManagement.API.Mappings;
 using EmployeeManagement.BusinessLogic.Services.Contracts;
 using EmployeeManagement.Models.DTOs.Common;
@@ -42,13 +43,33 @@ public class DesignationsController : ControllerBase
         return Ok(response);
     }
 
+    [HttpGet("lookup")]
+    [ProducesResponseType(typeof(IReadOnlyList<DesignationLookupDto>), StatusCodes.Status200OK)]
+    public async Task<ActionResult<IReadOnlyList<DesignationLookupDto>>> GetLookup(CancellationToken cancellationToken)
+    {
+        var designations = await _designationService.GetAllDesignationsAsync(cancellationToken);
+        var result = designations
+            .Where(d => d.IsActive)
+            .OrderBy(d => d.Level)
+            .ThenBy(d => d.Title)
+            .Select(d => new DesignationLookupDto
+            {
+                Id = d.Id,
+                Title = d.Title,
+                Level = d.Level
+            })
+            .ToList();
+
+        return Ok(result);
+    }
+
     [HttpGet("{id:int}")]
     [Authorize(Roles = "Admin,HR,Manager")]
     [ProducesResponseType(typeof(DesignationResponseDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<DesignationResponseDto>> GetById(int id, CancellationToken cancellationToken)
+    public async Task<ActionResult<DesignationResponseDto>> GetById([Range(1, int.MaxValue)] int id, CancellationToken cancellationToken)
     {
         var designation = await _designationService.GetDesignationByIdAsync(id, cancellationToken);
         return Ok(designation.ToResponseDto());
@@ -79,7 +100,7 @@ public class DesignationsController : ControllerBase
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Update(
-        int id,
+        [Range(1, int.MaxValue)] int id,
         [FromBody] UpdateDesignationRequestDto request,
         CancellationToken cancellationToken)
     {
@@ -93,7 +114,7 @@ public class DesignationsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
+    public async Task<IActionResult> Delete([Range(1, int.MaxValue)] int id, CancellationToken cancellationToken)
     {
         await _designationService.DeactivateDesignationAsync(id, cancellationToken);
         return NoContent();

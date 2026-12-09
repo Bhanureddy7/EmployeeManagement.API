@@ -12,7 +12,7 @@ public class UserResponseDto
 
     public DateTime? LastLoginAt { get; set; }
 
-    public int? EmployeeId { get; set; }
+    public int EmployeeId { get; set; }
 
     public string? EmployeeCode { get; set; }
 

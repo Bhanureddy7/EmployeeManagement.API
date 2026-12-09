@@ -11,6 +11,13 @@ import {
   UpdateDepartmentRequest
 } from '../models/lookup.models';
 
+export interface DepartmentLookup {
+  id: number;
+  name: string;
+  code: string;
+  isActive?: boolean;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -39,6 +46,10 @@ export class DepartmentService {
     }
 
     return this.http.get<PagedResult<DepartmentDto>>(this.apiUrl, { params });
+  }
+
+  getDepartmentLookup(): Observable<DepartmentLookup[]> {
+    return this.http.get<DepartmentLookup[]>(`${this.apiUrl}/lookup`);
   }
 
   getDepartmentById(id: number): Observable<DepartmentDto> {

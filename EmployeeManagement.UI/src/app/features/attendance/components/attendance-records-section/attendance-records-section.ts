@@ -1,4 +1,6 @@
 import { Component, computed, input, output } from '@angular/core';
+import { DepartmentLookup } from '../../../../core/services/department.service';
+import { DEFAULT_PAGE_SIZE_OPTIONS } from '../../../../core/utils/list-query.util';
 import {
   ATTENDANCE_STATUS_OPTIONS,
   AttendanceResponse,
@@ -25,7 +27,7 @@ import {
 })
 export class AttendanceRecordsSection {
   readonly pagedResult = input.required<PagedResult<AttendanceResponse>>();
-  readonly departments = input<readonly DepartmentDto[]>([]);
+  readonly departments = input<readonly DepartmentLookup[]>([]);
   readonly isLoading = input(false);
   readonly errorMessage = input<string | null>(null);
 
@@ -59,7 +61,7 @@ export class AttendanceRecordsSection {
 
   protected readonly statusOptions = ATTENDANCE_STATUS_OPTIONS;
   protected readonly sortFieldOptions = ATTENDANCE_SORT_FIELD_OPTIONS;
-  protected readonly pageSizeOptions = [5, 10, 20, 50];
+  protected readonly pageSizeOptions = DEFAULT_PAGE_SIZE_OPTIONS;
 
   protected readonly hasActiveFilters = computed(() =>
     Boolean(
