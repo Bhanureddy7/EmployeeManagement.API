@@ -2,12 +2,6 @@ pipeline {
     agent any
 
     stages {
-        stage('Checkout') {
-            steps {
-                checkout scm
-            }
-        }
-
         stage('Build') {
             steps {
                 bat 'dotnet build EmployeeManagement.sln'
@@ -16,7 +10,7 @@ pipeline {
 
         stage('Unit Tests') {
             steps {
-                bat 'dotnet test EmployeeManagement.sln --no-build'
+                bat 'dotnet test EmployeeManagement.BusinessLogic.Tests/EmployeeManagement.BusinessLogic.Tests.csproj --no-build --verbosity normal'
             }
         }
     }
