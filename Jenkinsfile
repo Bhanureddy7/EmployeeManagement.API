@@ -13,6 +13,30 @@ pipeline {
                 bat 'dotnet test EmployeeManagement.BusinessLogic.Tests/EmployeeManagement.BusinessLogic.Tests.csproj --no-build --verbosity normal'
             }
         }
+
+        stage('Frontend Install') {
+            steps {
+                dir('EmployeeManagement.UI') {
+                    bat 'npm ci'
+                }
+            }
+        }
+
+        stage('Frontend Unit Tests') {
+            steps {
+                dir('EmployeeManagement.UI') {
+                    bat 'npm test -- --watch=false'
+                }
+            }
+        }
+
+        stage('Frontend Production Build') {
+            steps {
+                dir('EmployeeManagement.UI') {
+                    bat 'npm run build'
+                }
+            }
+        }
     }
 
     post {
