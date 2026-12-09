@@ -18,9 +18,9 @@ import {
 } from '../../../core/models/employee.models';
 import { DepartmentDto, DesignationDto } from '../../../core/models/lookup.models';
 import { AuthService } from '../../../core/services/auth.service';
-import { DepartmentService } from '../../../core/services/department.service';
-import { DesignationService } from '../../../core/services/designation.service';
-import { EmployeeService } from '../../../core/services/employee.service';
+import { DepartmentLookup, DepartmentService } from '../../../core/services/department.service';
+import { DesignationLookup, DesignationService } from '../../../core/services/designation.service';
+import { EmployeeLookup, EmployeeService } from '../../../core/services/employee.service';
 import { extractApiErrorMessage } from '../../../core/utils/api-error.util';
 import { hasWriteAccess } from '../../../core/utils/role.util';
 
@@ -68,9 +68,9 @@ export class EmployeeForm implements OnInit {
   protected readonly employeeId = signal<number | null>(null);
   protected readonly isEditMode = computed(() => this.employeeId() !== null);
 
-  protected readonly departments = signal<DepartmentDto[]>([]);
-  protected readonly designations = signal<DesignationDto[]>([]);
-  protected readonly managers = signal<Employee[]>([]);
+  protected readonly departments = signal<DepartmentLookup[]>([]);
+  protected readonly designations = signal<DesignationLookup[]>([]);
+  protected readonly managers = signal<EmployeeLookup[]>([]);
   protected readonly existingDepartmentId = signal<number | null>(null);
   protected readonly existingDesignationId = signal<number | null>(null);
 
@@ -205,9 +205,9 @@ export class EmployeeForm implements OnInit {
     const currentId = this.employeeId();
 
     const lookupRequests = {
-      departments: this.departmentService.getDepartments({ pageNumber: 1, pageSize: 100 }),
-      designations: this.designationService.getDesignations({ pageNumber: 1, pageSize: 100 }),
-      employees: this.employeeService.getEmployees({ pageNumber: 1, pageSize: 100 })
+      departments: this.departmentService.getDepartmentLookup(),
+      designations: this.designationService.getDesignationLookup(),
+      employees: this.employeeService.getEmployeeLookup()
     };
 
     if (currentId === null) {
@@ -215,8 +215,8 @@ export class EmployeeForm implements OnInit {
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe({
           next: ({ departments, designations, employees }) => {
-            this.departments.set(departments.items);
-            this.designations.set(designations.items);
+            this.departments.set(departments);
+            this.designations.set(designations);
             this.managers.set(this.filterSelectableManagers(employees.items, null));
             this.isLoading.set(false);
           },
@@ -238,10 +238,10 @@ export class EmployeeForm implements OnInit {
       .subscribe({
         next: ({ departments, designations, employees, employee }) => {
           this.departments.set(
-            this.ensureSelectedDepartment(departments.items, employee)
+            this.ensureSelectedDepartment(departments, employee)
           );
           this.designations.set(
-            this.ensureSelectedDesignation(designations.items, employee)
+            this.ensureSelectedDesignation(designations, employee)
           );
           this.managers.set(
             this.filterSelectableManagers(employees.items, currentId, employee)
@@ -275,16 +275,12 @@ export class EmployeeForm implements OnInit {
   }
 
   private filterSelectableManagers(
-    employees: Employee[],
+    employees: EmployeeLookup[],
     excludeId: number | null,
     currentEmployee?: Employee
-  ): Employee[] {
+  ): EmployeeLookup[] {
     const currentManagerId = currentEmployee?.managerId ?? null;
-    const selectable = employees.filter(
-      (emp) =>
-        emp.id !== excludeId &&
-        (emp.status === 'Active' || emp.status === 'OnLeave' || emp.id === currentManagerId)
-    );
+    const selectable = employees.filter((emp) => emp.id !== excludeId);
 
     if (
       currentEmployee &&
@@ -298,7 +294,6 @@ export class EmployeeForm implements OnInit {
       const lastName = nameParts.slice(1).join(' ');
 
       selectable.unshift({
-        ...currentEmployee,
         id: currentManagerId,
         employeeCode: 'Current',
         firstName,
@@ -310,9 +305,9 @@ export class EmployeeForm implements OnInit {
   }
 
   private ensureSelectedDepartment(
-    departments: DepartmentDto[],
+    departments: DepartmentLookup[],
     employee: Employee
-  ): DepartmentDto[] {
+  ): DepartmentLookup[] {
     if (departments.some((dept) => dept.id === employee.departmentId)) {
       return departments;
     }
@@ -322,19 +317,16 @@ export class EmployeeForm implements OnInit {
         id: employee.departmentId,
         name: employee.departmentName ?? `Department #${employee.departmentId}`,
         code: '',
-        description: null,
-        isActive: true,
-        createdAt: employee.createdAt,
-        updatedAt: null
+        isActive: true
       },
       ...departments
     ];
   }
 
   private ensureSelectedDesignation(
-    designations: DesignationDto[],
+    designations: DesignationLookup[],
     employee: Employee
-  ): DesignationDto[] {
+  ): DesignationLookup[] {
     if (designations.some((desig) => desig.id === employee.designationId)) {
       return designations;
     }
@@ -343,12 +335,8 @@ export class EmployeeForm implements OnInit {
       {
         id: employee.designationId,
         title: employee.designationTitle ?? `Designation #${employee.designationId}`,
-        code: '',
         level: 1,
-        description: null,
-        isActive: true,
-        createdAt: employee.createdAt,
-        updatedAt: null
+        isActive: true
       },
       ...designations
     ];

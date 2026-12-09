@@ -1,31 +1,31 @@
 using EmployeeManagement.BusinessLogic.Repositories.Contracts;
 using EmployeeManagement.DataAccess;
 using EmployeeManagement.Models.DTOs.Common;
-using EmployeeManagement.Models.DTOs.Designations;
+using EmployeeManagement.Models.DTOs.Departments;
 using EmployeeManagement.Models.Entities;
 using Microsoft.EntityFrameworkCore;
 
-namespace EmployeeManagement.BusinessLogic.Repositories.Implementations;
+namespace EmployeeManagement.DataAccess.Repositories.Implementations;
 
-public class DesignationRepository : GenericRepository<Designation>, IDesignationRepository
+public class DepartmentRepository : GenericRepository<Department>, IDepartmentRepository
 {
-    public DesignationRepository(AppDbContext context) : base(context)
+    public DepartmentRepository(AppDbContext context) : base(context)
     {
     }
 
-    public async Task<PagedResult<Designation>> GetPagedAsync(
-        DesignationQueryParametersDto queryParameters,
+    public async Task<PagedResult<Department>> GetPagedAsync(
+        DepartmentQueryParametersDto queryParameters,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(queryParameters);
 
-        IQueryable<Designation> query = _dbSet.AsNoTracking();
+        IQueryable<Department> query = _dbSet.AsNoTracking();
 
         if (!string.IsNullOrWhiteSpace(queryParameters.Search))
         {
             var searchTerm = queryParameters.Search.Trim();
             query = query.Where(d =>
-                d.Title.Contains(searchTerm) ||
+                d.Name.Contains(searchTerm) ||
                 d.Code.Contains(searchTerm));
         }
 
@@ -36,7 +36,7 @@ public class DesignationRepository : GenericRepository<Designation>, IDesignatio
         }
 
         var orderedQuery = query
-            .OrderBy(d => d.Title)
+            .OrderBy(d => d.Name)
             .ThenBy(d => d.Id);
 
         return await ToPagedResultAsync(
@@ -47,7 +47,7 @@ public class DesignationRepository : GenericRepository<Designation>, IDesignatio
             cancellationToken);
     }
 
-    public async Task<IReadOnlyList<Designation>> GetActiveDesignationsAsync(CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<Department>> GetActiveDepartmentsAsync(CancellationToken cancellationToken = default)
     {
         return await _dbSet
             .AsNoTracking()
@@ -55,30 +55,30 @@ public class DesignationRepository : GenericRepository<Designation>, IDesignatio
             .ToListAsync(cancellationToken);
     }
 
-    public async Task<Designation?> GetByCodeAsync(string code, CancellationToken cancellationToken = default)
+    public async Task<Department?> GetByCodeAsync(string code, CancellationToken cancellationToken = default)
     {
         return await _dbSet
             .AsNoTracking()
             .FirstOrDefaultAsync(d => d.Code == code, cancellationToken);
     }
 
-    public async Task<bool> ExistsByTitleAsync(
-        string title,
-        int? excludeDesignationId = null,
+    public async Task<bool> ExistsByNameAsync(
+        string name,
+        int? excludeDepartmentId = null,
         CancellationToken cancellationToken = default)
     {
         return await _dbSet.AnyAsync(
-            d => d.Title == title && (!excludeDesignationId.HasValue || d.Id != excludeDesignationId.Value),
+            d => d.Name == name && (!excludeDepartmentId.HasValue || d.Id != excludeDepartmentId.Value),
             cancellationToken);
     }
 
     public async Task<bool> ExistsByCodeAsync(
         string code,
-        int? excludeDesignationId = null,
+        int? excludeDepartmentId = null,
         CancellationToken cancellationToken = default)
     {
         return await _dbSet.AnyAsync(
-            d => d.Code == code && (!excludeDesignationId.HasValue || d.Id != excludeDesignationId.Value),
+            d => d.Code == code && (!excludeDepartmentId.HasValue || d.Id != excludeDepartmentId.Value),
             cancellationToken);
     }
 }

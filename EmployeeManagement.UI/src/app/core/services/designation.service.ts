@@ -11,6 +11,13 @@ import {
   UpdateDesignationRequest
 } from '../models/lookup.models';
 
+export interface DesignationLookup {
+  id: number;
+  title: string;
+  level: number;
+  isActive?: boolean;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -39,6 +46,10 @@ export class DesignationService {
     }
 
     return this.http.get<PagedResult<DesignationDto>>(this.apiUrl, { params });
+  }
+
+  getDesignationLookup(): Observable<DesignationLookup[]> {
+    return this.http.get<DesignationLookup[]>(`${this.apiUrl}/lookup`);
   }
 
   getDesignationById(id: number): Observable<DesignationDto> {

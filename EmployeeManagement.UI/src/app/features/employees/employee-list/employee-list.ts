@@ -1,6 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { DEFAULT_PAGE_SIZE_OPTIONS } from '../../../core/utils/list-query.util';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import {
@@ -25,8 +26,8 @@ import {
 } from '../../../core/models/employee.models';
 import { DepartmentDto, DesignationDto } from '../../../core/models/lookup.models';
 import { AuthService } from '../../../core/services/auth.service';
-import { DepartmentService } from '../../../core/services/department.service';
-import { DesignationService } from '../../../core/services/designation.service';
+import { DepartmentLookup, DepartmentService } from '../../../core/services/department.service';
+import { DesignationLookup, DesignationService } from '../../../core/services/designation.service';
 import { EmployeeService } from '../../../core/services/employee.service';
 import { extractApiErrorMessage } from '../../../core/utils/api-error.util';
 import { formatEmployeeStatus, getStatusBadgeClass } from '../../../core/utils/employee-ui.util';
@@ -58,14 +59,14 @@ export class EmployeeList implements OnInit {
     { value: 'dateOfJoining', label: 'Joining Date' },
     { value: 'createdAt', label: 'Created Date' }
   ];
-  protected readonly pageSizeOptions = [5, 10, 20, 50];
+  protected readonly pageSizeOptions = DEFAULT_PAGE_SIZE_OPTIONS;
 
   protected readonly canManage = computed(() =>
     hasWriteAccess(this.authService.currentUser())
   );
 
-  protected readonly departments = signal<DepartmentDto[]>([]);
-  protected readonly designations = signal<DesignationDto[]>([]);
+  protected readonly departments = signal<DepartmentLookup[]>([]);
+  protected readonly designations = signal<DesignationLookup[]>([]);
 
   protected readonly search = signal('');
   protected readonly selectedDepartmentId = signal<number | null>(null);
@@ -304,17 +305,17 @@ export class EmployeeList implements OnInit {
 
   private loadLookups(): void {
     forkJoin({
-      departments: this.departmentService.getDepartments({ pageNumber: 1, pageSize: 100 }),
-      designations: this.designationService.getDesignations({ pageNumber: 1, pageSize: 100 })
+      departments: this.departmentService.getDepartmentLookup(),
+      designations: this.designationService.getDesignationLookup()
     })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ departments, designations }) => {
-          this.departments.set(departments.items);
-          this.designations.set(designations.items);
+          this.departments.set(departments);
+          this.designations.set(designations);
         },
         error: () => {
-          // Lookup failures shouldn't block loading the main employee table.
+          console.warn('Department and designation filter options could not be loaded.');
         }
       });
   }

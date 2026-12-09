@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using EmployeeManagement.API.Extensions;
 using EmployeeManagement.API.Mappings;
 using EmployeeManagement.BusinessLogic.Services.Contracts;
@@ -78,7 +79,7 @@ public class AttendancesController : ControllerBase
             queryParameters.FromDate,
             queryParameters.ToDate,
             queryParameters.SortBy,
-            queryParameters.SortDirection,
+            queryParameters.SortOrder,
             cancellationToken);
 
         return Ok(paged.ToResponseDto());
@@ -104,7 +105,7 @@ public class AttendancesController : ControllerBase
             queryParameters.DepartmentId,
             queryParameters.Search,
             queryParameters.SortBy,
-            queryParameters.SortDirection,
+            queryParameters.SortOrder,
             cancellationToken);
 
         return Ok(paged.ToResponseDto());
@@ -130,7 +131,7 @@ public class AttendancesController : ControllerBase
             queryParameters.DepartmentId,
             queryParameters.Search,
             queryParameters.SortBy,
-            queryParameters.SortDirection,
+            queryParameters.SortOrder,
             cancellationToken);
 
         return Ok(paged.ToResponseDto());
@@ -160,7 +161,7 @@ public class AttendancesController : ControllerBase
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<AttendanceResponseDto>> GetById(
-        int id,
+        [Range(1, int.MaxValue)] int id,
         CancellationToken cancellationToken = default)
     {
         var attendance = await _attendanceService.GetAttendanceByIdAsync(

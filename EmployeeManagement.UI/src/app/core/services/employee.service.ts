@@ -10,6 +10,13 @@ import {
   UpdateEmployeeRequest
 } from '../models/employee.models';
 
+export interface EmployeeLookup {
+  id: number;
+  employeeCode: string;
+  firstName: string;
+  lastName: string;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -53,6 +60,22 @@ export class EmployeeService {
     }
 
     return this.http.get<PagedResult<Employee>>(this.apiUrl, { params });
+  }
+
+  getEmployeeLookup(
+    search?: string,
+    pageNumber = 1,
+    pageSize = 50
+  ): Observable<PagedResult<EmployeeLookup>> {
+    let params = new HttpParams()
+      .set('pageNumber', pageNumber)
+      .set('pageSize', pageSize);
+
+    if (search?.trim()) {
+      params = params.set('search', search.trim());
+    }
+
+    return this.http.get<PagedResult<EmployeeLookup>>(`${this.apiUrl}/lookup`, { params });
   }
 
   getEmployeeById(id: number): Observable<Employee> {

@@ -45,7 +45,7 @@ export interface AttendanceResponse {
   employeeCode: string;
   employeeName: string;
   departmentName: string;
-  designationName: string;
+  designationTitle: string;
   attendanceDate: string;
   checkInAt: string | null;
   checkOutAt: string | null;
@@ -65,7 +65,7 @@ export interface AttendanceQueryParameters {
   departmentId?: number | null;
   search?: string;
   sortBy?: AttendanceSortField;
-  sortDirection?: SortOrder;
+  sortOrder?: SortOrder;
 }
 
 export interface AttendanceSummary {

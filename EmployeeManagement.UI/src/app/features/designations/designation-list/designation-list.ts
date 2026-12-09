@@ -1,6 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { DEFAULT_PAGE_SIZE_OPTIONS } from '../../../core/utils/list-query.util';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import {
@@ -39,7 +40,7 @@ export class DesignationList implements OnInit {
   private readonly reloadTrigger$ = new Subject<void>();
   private readonly toggleTrigger$ = new Subject<DesignationDto>();
 
-  protected readonly pageSizeOptions = [5, 10, 20, 50];
+  protected readonly pageSizeOptions = DEFAULT_PAGE_SIZE_OPTIONS;
   protected readonly canManage = computed(() =>
     hasWriteAccess(this.authService.currentUser())
   );

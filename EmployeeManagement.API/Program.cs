@@ -1,14 +1,18 @@
 using System.Globalization;
+using System.Net;
 using System.Security.Claims;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
+using EmployeeManagement.API.HealthChecks;
 using EmployeeManagement.API.Middleware;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.AspNetCore.HttpOverrides;
 using EmployeeManagement.API.Seeding;
 using EmployeeManagement.BusinessLogic.Options;
 using EmployeeManagement.BusinessLogic.Repositories.Contracts;
-using EmployeeManagement.BusinessLogic.Repositories.Implementations;
+using EmployeeManagement.DataAccess.Repositories.Implementations;
 using EmployeeManagement.BusinessLogic.Services.Contracts;
 using EmployeeManagement.BusinessLogic.Services.Implementations;
 using EmployeeManagement.DataAccess;
@@ -139,39 +143,46 @@ builder.Services.AddCors(options =>
 });
 
 const string loginRateLimitPolicy = "LoginRateLimit";
+const string authTokenRateLimitPolicy = "AuthTokenRateLimit";
 var rateLimitJsonOptions = new JsonSerializerOptions
 {
     PropertyNamingPolicy = JsonNamingPolicy.CamelCase
 };
+
+static RateLimitPartition<string> CreateIpFixedWindowLimiter(HttpContext httpContext, int permitLimit, TimeSpan window)
+{
+    if (HttpMethods.IsOptions(httpContext.Request.Method))
+    {
+        return RateLimitPartition.GetNoLimiter("cors-preflight");
+    }
+
+    // Only use RemoteIpAddress; do not trust X-Forwarded-For unless ForwardedHeaders is explicitly configured with trusted proxies.
+    var remoteIp = httpContext.Connection.RemoteIpAddress;
+    var clientIp = remoteIp is null
+        ? "unknown"
+        : (remoteIp.IsIPv4MappedToIPv6 ? remoteIp.MapToIPv4().ToString() : remoteIp.ToString());
+
+    return RateLimitPartition.GetFixedWindowLimiter(
+        partitionKey: clientIp,
+        factory: _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = permitLimit,
+            Window = window,
+            QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
+            QueueLimit = 0,
+            AutoReplenishment = true
+        });
+}
 
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
 
     options.AddPolicy(loginRateLimitPolicy, httpContext =>
-    {
-        if (HttpMethods.IsOptions(httpContext.Request.Method))
-        {
-            return RateLimitPartition.GetNoLimiter("cors-preflight");
-        }
+        CreateIpFixedWindowLimiter(httpContext, permitLimit: 5, window: TimeSpan.FromMinutes(1)));
 
-        // Only use RemoteIpAddress; do not trust X-Forwarded-For unless ForwardedHeaders is explicitly configured with trusted proxies.
-        var remoteIp = httpContext.Connection.RemoteIpAddress;
-        var clientIp = remoteIp is null
-            ? "unknown"
-            : (remoteIp.IsIPv4MappedToIPv6 ? remoteIp.MapToIPv4().ToString() : remoteIp.ToString());
-
-        return RateLimitPartition.GetFixedWindowLimiter(
-            partitionKey: clientIp,
-            factory: _ => new FixedWindowRateLimiterOptions
-            {
-                PermitLimit = 5,
-                Window = TimeSpan.FromMinutes(1),
-                QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
-                QueueLimit = 0,
-                AutoReplenishment = true
-            });
-    });
+    options.AddPolicy(authTokenRateLimitPolicy, httpContext =>
+        CreateIpFixedWindowLimiter(httpContext, permitLimit: 20, window: TimeSpan.FromMinutes(1)));
 
     options.OnRejected = async (context, cancellationToken) =>
     {
@@ -195,7 +206,7 @@ builder.Services.AddRateLimiter(options =>
         {
             Status = StatusCodes.Status429TooManyRequests,
             Title = "Too Many Requests",
-            Detail = "Too many login attempts. Please try again later.",
+            Detail = "Too many requests. Please try again later.",
             Instance = httpContext.Request.Path
         };
         problemDetails.Extensions["traceId"] = httpContext.TraceIdentifier;
@@ -250,7 +261,62 @@ builder.Services.AddSwaggerGen(options =>
     });
 });
 
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.ForwardLimit = 1;
+
+    var knownProxies = builder.Configuration.GetSection("ForwardedHeaders:KnownProxies").Get<string[]>() ?? [];
+    foreach (var proxy in knownProxies)
+    {
+        if (string.IsNullOrWhiteSpace(proxy))
+        {
+            continue;
+        }
+
+        if (!IPAddress.TryParse(proxy.Trim(), out var ipAddress))
+        {
+            throw new InvalidOperationException(
+                $"Invalid IP address '{proxy}' in ForwardedHeaders:KnownProxies configuration.");
+        }
+
+        options.KnownProxies.Add(ipAddress);
+    }
+
+    var knownNetworks = builder.Configuration.GetSection("ForwardedHeaders:KnownNetworks").Get<string[]>() ?? [];
+    foreach (var network in knownNetworks)
+    {
+        if (string.IsNullOrWhiteSpace(network))
+        {
+            continue;
+        }
+
+        var parts = network.Split('/', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length != 2 ||
+            !IPAddress.TryParse(parts[0], out var prefix) ||
+            !int.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out var prefixLength))
+        {
+            throw new InvalidOperationException(
+                $"Invalid CIDR network '{network}' in ForwardedHeaders:KnownNetworks configuration. Expected format: 'x.x.x.x/prefix'.");
+        }
+
+        var maxPrefixLength = prefix.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork ? 32 : 128;
+        if (prefixLength < 0 || prefixLength > maxPrefixLength)
+        {
+            throw new InvalidOperationException(
+                $"Invalid CIDR prefix length '{prefixLength}' in ForwardedHeaders:KnownNetworks for '{network}'.");
+        }
+
+        options.KnownNetworks.Add(new Microsoft.AspNetCore.HttpOverrides.IPNetwork(prefix, prefixLength));
+    }
+});
+
+builder.Services.AddHealthChecks()
+    .AddCheck<DatabaseHealthCheck>("database");
+
 var app = builder.Build();
+
+app.UseForwardedHeaders();
 
 if (app.Environment.IsProduction())
 {
@@ -275,6 +341,24 @@ app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseMiddleware<MustChangePasswordMiddleware>();
+
+app.MapHealthChecks("/health", new HealthCheckOptions
+{
+    ResponseWriter = async (context, report) =>
+    {
+        context.Response.ContentType = "application/json";
+        var payload = new
+        {
+            status = report.Status.ToString(),
+            checks = report.Entries.Select(entry => new
+            {
+                name = entry.Key,
+                status = entry.Value.Status.ToString()
+            })
+        };
+        await context.Response.WriteAsync(JsonSerializer.Serialize(payload, rateLimitJsonOptions));
+    }
+}).AllowAnonymous();
 
 app.MapControllers();
 

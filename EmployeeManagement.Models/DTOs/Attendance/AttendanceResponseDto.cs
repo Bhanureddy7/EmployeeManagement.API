@@ -14,7 +14,7 @@ public class AttendanceResponseDto
 
     public string DepartmentName { get; set; } = string.Empty;
 
-    public string DesignationName { get; set; } = string.Empty;
+    public string DesignationTitle { get; set; } = string.Empty;
 
     public DateTime AttendanceDate { get; set; }
 

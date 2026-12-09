@@ -42,7 +42,6 @@ public static class DevelopmentEmployeeAccountSeeder
             .AsNoTracking()
             .Where(u =>
                 u.IsActive &&
-                u.EmployeeId != null &&
                 u.UserRoles.Any(ur => ur.RoleId == employeeRole.Id) &&
                 context.Employees.Any(e =>
                     !e.IsDeleted &&

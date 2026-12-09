@@ -32,9 +32,9 @@ public class MustChangePasswordMiddleware
         if (context.User.Identity?.IsAuthenticated == true && !IsAllowedPath(context.Request.Path))
         {
             var userId = context.User.GetRequiredUserId();
-            var user = await userRepository.GetActiveByIdAsync(userId, context.RequestAborted);
+            var securityStatus = await userRepository.GetSecurityStatusByIdAsync(userId, context.RequestAborted);
 
-            if (user is null)
+            if (securityStatus is null || !securityStatus.Value.IsActive)
             {
                 await WriteProblemDetailsAsync(
                     context,
@@ -44,7 +44,7 @@ public class MustChangePasswordMiddleware
                 return;
             }
 
-            if (user.MustChangePassword)
+            if (securityStatus.Value.MustChangePassword)
             {
                 await WriteProblemDetailsAsync(
                     context,

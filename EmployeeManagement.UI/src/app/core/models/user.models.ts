@@ -14,7 +14,7 @@ export interface UserResponse {
   email: string;
   isActive: boolean;
   lastLoginAt: string | null;
-  employeeId: number | null;
+  employeeId: number;
   employeeCode: string | null;
   employeeName: string | null;
   roles: string[];

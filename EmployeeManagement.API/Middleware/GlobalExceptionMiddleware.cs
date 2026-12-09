@@ -1,6 +1,6 @@
 using System.Text.Json;
 using EmployeeManagement.BusinessLogic.Exceptions;
-using EmployeeManagement.BusinessLogic.Helpers;
+using EmployeeManagement.DataAccess.Helpers;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 

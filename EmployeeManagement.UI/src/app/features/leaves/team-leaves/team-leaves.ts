@@ -1,6 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { DEFAULT_PAGE_SIZE_OPTIONS } from '../../../core/utils/list-query.util';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { EMPTY, Subject, catchError, exhaustMap, filter, map, of, switchMap, timer } from 'rxjs';
@@ -55,7 +56,7 @@ export class TeamLeaves implements OnInit {
   protected readonly statusOptions = LEAVE_STATUS_OPTIONS;
   protected readonly leaveTypeOptions = LEAVE_TYPE_OPTIONS;
   protected readonly sortFieldOptions = LEAVE_SORT_FIELD_OPTIONS;
-  protected readonly pageSizeOptions = [5, 10, 20, 50];
+  protected readonly pageSizeOptions = DEFAULT_PAGE_SIZE_OPTIONS;
 
   protected readonly search = signal('');
   protected readonly selectedStatus = signal<LeaveStatus | null>(null);

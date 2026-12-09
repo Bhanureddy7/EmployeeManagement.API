@@ -1,6 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { DEFAULT_PAGE_SIZE_OPTIONS } from '../../../core/utils/list-query.util';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   AbstractControl,
@@ -27,18 +28,11 @@ import {
   formatLeaveStatus,
   formatLeaveType,
   getLeaveStatusBadgeClass,
-  getUtcTodayIsoDate
+  getUtcTodayIsoDate,
+  noWhitespaceValidator
 } from '../../../core/utils/leave-ui.util';
+import { LeaveDetailsModal } from '../components/leave-details-modal/leave-details-modal';
 import { ConfirmDialog } from '../../../shared/components/confirm-dialog/confirm-dialog';
-
-function noWhitespaceValidator(control: AbstractControl): ValidationErrors | null {
-  const value = control.value as string | null | undefined;
-  if (typeof value === 'string' && value.length > 0 && value.trim().length === 0) {
-    return { whitespace: true };
-  }
-
-  return null;
-}
 
 function applyLeaveDateValidator(group: AbstractControl): ValidationErrors | null {
   const startDate = group.get('startDate')?.value as string | undefined;
@@ -74,7 +68,7 @@ export class MyLeaves implements OnInit {
 
   protected readonly leaveTypeOptions = LEAVE_TYPE_OPTIONS;
   protected readonly leaveStatusOptions = LEAVE_STATUS_OPTIONS;
-  protected readonly pageSizeOptions = [5, 10, 20, 50];
+  protected readonly pageSizeOptions = DEFAULT_PAGE_SIZE_OPTIONS;
   protected readonly minDate = getUtcTodayIsoDate();
 
   protected readonly selectedStatus = signal<LeaveStatus | null>(null);

@@ -21,20 +21,7 @@ import {
   getStatusBadgeClass
 } from '../../core/utils/employee-ui.util';
 import { resolvePrimaryDashboardRole } from '../../core/utils/role.util';
-
-function passwordComplexityValidator(control: AbstractControl): ValidationErrors | null {
-  const value = control.value as string | null | undefined;
-  if (!value) {
-    return null;
-  }
-
-  const hasUpper = /[A-Z]/.test(value);
-  const hasLower = /[a-z]/.test(value);
-  const hasDigit = /\d/.test(value);
-  const hasSpecial = /[^A-Za-z0-9]/.test(value);
-
-  return hasUpper && hasLower && hasDigit && hasSpecial ? null : { complexity: true };
-}
+import { passwordComplexityValidator } from '../../core/utils/password-validation.util';
 
 function passwordMatchAndDifferenceValidator(group: AbstractControl): ValidationErrors | null {
   const currentPassword = group.get('currentPassword')?.value as string | undefined;

@@ -12,7 +12,7 @@ import { PagedResult } from '../../../core/models/common.models';
 import { SortOrder } from '../../../core/models/employee.models';
 import { DepartmentDto } from '../../../core/models/lookup.models';
 import { AttendanceService } from '../../../core/services/attendance.service';
-import { DepartmentService } from '../../../core/services/department.service';
+import { DepartmentLookup, DepartmentService } from '../../../core/services/department.service';
 import { extractApiErrorMessage } from '../../../core/utils/api-error.util';
 
 export interface AttendanceListConfig {
@@ -29,7 +29,7 @@ export function createAttendanceListState(config: AttendanceListConfig) {
   const reloadTrigger$ = new Subject<void>();
   const detailsTrigger$ = new Subject<number>();
 
-  const departments = signal<DepartmentDto[]>([]);
+  const departments = signal<DepartmentLookup[]>([]);
   const search = signal('');
   const selectedStatus = signal<AttendanceStatus | null>(null);
   const selectedDepartmentId = signal<number | null>(null);
@@ -105,7 +105,7 @@ export function createAttendanceListState(config: AttendanceListConfig) {
               fromDate: fromDate(),
               toDate: toDate(),
               sortBy: sortBy(),
-              sortDirection: sortDirection(),
+              sortOrder: sortDirection(),
               pageNumber: pageNumber(),
               pageSize: pageSize()
             })
@@ -149,12 +149,12 @@ export function createAttendanceListState(config: AttendanceListConfig) {
       });
 
     departmentService
-      .getDepartments({ pageNumber: 1, pageSize: 100 })
+      .getDepartmentLookup()
       .pipe(takeUntilDestroyed(destroyRef))
       .subscribe({
-        next: (result) => departments.set(result.items),
+        next: (items) => departments.set(items),
         error: () => {
-          // Department lookup errors should not block viewing attendance records.
+          console.warn('Department filter options could not be loaded.');
         }
       });
   }

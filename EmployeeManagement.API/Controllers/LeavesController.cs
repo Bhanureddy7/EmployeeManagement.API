@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using EmployeeManagement.API.Extensions;
 using EmployeeManagement.BusinessLogic.Services.Contracts;
 using EmployeeManagement.Models.DTOs.Common;
@@ -107,7 +108,7 @@ public class LeavesController : ControllerBase
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<LeaveRequestResponseDto>> GetById(
-        int id,
+        [Range(1, int.MaxValue)] int id,
         CancellationToken cancellationToken = default)
     {
         var leave = await _leaveService.GetLeaveByIdAsync(
@@ -127,7 +128,7 @@ public class LeavesController : ControllerBase
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
     public async Task<ActionResult<LeaveRequestResponseDto>> Approve(
-        int id,
+        [Range(1, int.MaxValue)] int id,
         [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] ReviewLeaveRequestDto? request = null,
         CancellationToken cancellationToken = default)
     {
@@ -149,7 +150,7 @@ public class LeavesController : ControllerBase
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
     public async Task<ActionResult<LeaveRequestResponseDto>> Reject(
-        int id,
+        [Range(1, int.MaxValue)] int id,
         [FromBody] ReviewLeaveRequestDto request,
         CancellationToken cancellationToken = default)
     {
@@ -171,7 +172,7 @@ public class LeavesController : ControllerBase
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
     public async Task<ActionResult<LeaveRequestResponseDto>> Cancel(
-        int id,
+        [Range(1, int.MaxValue)] int id,
         CancellationToken cancellationToken = default)
     {
         var updated = await _leaveService.CancelLeaveAsync(

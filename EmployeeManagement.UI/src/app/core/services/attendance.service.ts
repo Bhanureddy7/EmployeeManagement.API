@@ -89,8 +89,8 @@ export class AttendanceService {
       params = params.set('sortBy', query.sortBy);
     }
 
-    if (query.sortDirection) {
-      params = params.set('sortDirection', query.sortDirection);
+    if (query.sortOrder) {
+      params = params.set('sortOrder', query.sortOrder);
     }
 
     return params;

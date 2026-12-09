@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
+import { environment } from '../../../../environments/environment';
 import { ApiProblemDetails } from '../../../core/models/auth.models';
 import { AuthService } from '../../../core/services/auth.service';
 
@@ -78,7 +79,7 @@ export class Login implements OnInit {
 
   private extractErrorMessage(error: HttpErrorResponse): string {
     if (error.status === 0) {
-      return 'Unable to reach the API server. Make sure the backend is running at https://localhost:7011.';
+      return `Unable to reach the API server (${environment.apiBaseUrl}). Please check your connection and try again.`;
     }
 
     const problem = error.error as ApiProblemDetails | null | undefined;

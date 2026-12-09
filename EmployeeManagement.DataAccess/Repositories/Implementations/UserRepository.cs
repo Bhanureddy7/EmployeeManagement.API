@@ -5,12 +5,30 @@ using EmployeeManagement.Models.DTOs.Users;
 using EmployeeManagement.Models.Entities;
 using Microsoft.EntityFrameworkCore;
 
-namespace EmployeeManagement.BusinessLogic.Repositories.Implementations;
+namespace EmployeeManagement.DataAccess.Repositories.Implementations;
 
 public class UserRepository : GenericRepository<User>, IUserRepository
 {
     public UserRepository(AppDbContext context) : base(context)
     {
+    }
+
+    public async Task<(bool IsActive, bool MustChangePassword)?> GetSecurityStatusByIdAsync(
+        int userId,
+        CancellationToken cancellationToken = default)
+    {
+        if (userId <= 0)
+        {
+            return null;
+        }
+
+        var status = await _dbSet
+            .AsNoTracking()
+            .Where(u => u.Id == userId)
+            .Select(u => new { u.IsActive, u.MustChangePassword })
+            .FirstOrDefaultAsync(cancellationToken);
+
+        return status is null ? null : (status.IsActive, status.MustChangePassword);
     }
 
     public async Task<User?> GetActiveByIdAsync(int userId, CancellationToken cancellationToken = default)
@@ -64,7 +82,9 @@ public class UserRepository : GenericRepository<User>, IUserRepository
     {
         ArgumentNullException.ThrowIfNull(queryParameters);
 
-        IQueryable<User> filteredQuery = _dbSet.AsNoTracking();
+        IQueryable<User> filteredQuery = _dbSet
+            .AsNoTracking()
+            .Where(u => u.Employee != null && !u.Employee.IsDeleted);
 
         if (!string.IsNullOrWhiteSpace(queryParameters.Search))
         {
@@ -114,6 +134,7 @@ public class UserRepository : GenericRepository<User>, IUserRepository
         }
 
         return await IncludeDetails(_dbSet.AsNoTracking())
+            .Where(u => u.Employee != null && !u.Employee.IsDeleted)
             .FirstOrDefaultAsync(u => u.Id == userId, cancellationToken);
     }
 
@@ -130,6 +151,7 @@ public class UserRepository : GenericRepository<User>, IUserRepository
             .Include(u => u.UserRoles)
                 .ThenInclude(ur => ur.Role)
             .Include(u => u.Employee)
+            .Where(u => u.Employee != null && !u.Employee.IsDeleted)
             .FirstOrDefaultAsync(u => u.Id == userId, cancellationToken);
     }
 

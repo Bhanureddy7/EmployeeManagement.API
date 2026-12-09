@@ -1,6 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { DEFAULT_PAGE_SIZE_OPTIONS } from '../../../core/utils/list-query.util';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { EMPTY, Subject, catchError, exhaustMap, filter, map, of, switchMap, timer } from 'rxjs';
@@ -35,7 +36,7 @@ export class UserListComponent implements OnInit {
 
   protected readonly currentUserId = computed(() => this.authService.currentUser()?.id ?? null);
   protected readonly roles = signal<RoleOption[]>([]);
-  protected readonly pageSizeOptions = [5, 10, 20, 50];
+  protected readonly pageSizeOptions = DEFAULT_PAGE_SIZE_OPTIONS;
   protected readonly sortFieldOptions: ReadonlyArray<{ value: UserSortField; label: string }> = [
     { value: 'username', label: 'Username' },
     { value: 'email', label: 'Email' },
@@ -211,7 +212,7 @@ export class UserListComponent implements OnInit {
       .subscribe({
         next: (roles) => this.roles.set(roles),
         error: () => {
-          // Role filter dropdown failure should not block viewing users.
+          console.warn('Role filter options could not be loaded.');
         }
       });
 
