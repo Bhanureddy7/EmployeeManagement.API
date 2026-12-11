@@ -330,10 +330,13 @@ app.UseMiddleware<GlobalExceptionMiddleware>();
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
-    app.UseSwagger();
-    app.UseSwaggerUI();
-    await DevelopmentEmployeeAccountSeeder.SeedEmployeeTestUserAsync(app.Services, app.Logger);
+    await DevelopmentEmployeeAccountSeeder.SeedEmployeeTestUserAsync(
+        app.Services, app.Logger);
 }
+
+// Enable Swagger for both Development and Production.
+app.UseSwagger();
+app.UseSwaggerUI();
 
 app.UseCors(angularClientCorsPolicy);
 app.UseRateLimiter();
