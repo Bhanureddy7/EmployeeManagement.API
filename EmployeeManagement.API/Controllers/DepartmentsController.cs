@@ -55,7 +55,8 @@ public class DepartmentsController : ControllerBase
             {
                 Id = d.Id,
                 Name = d.Name,
-                Code = d.Code
+                Code = d.Code,
+                IsActive = d.IsActive
             })
             .ToList();
 

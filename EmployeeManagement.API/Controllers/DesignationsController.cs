@@ -56,7 +56,8 @@ public class DesignationsController : ControllerBase
             {
                 Id = d.Id,
                 Title = d.Title,
-                Level = d.Level
+                Level = d.Level,
+                IsActive = d.IsActive
             })
             .ToList();
 
